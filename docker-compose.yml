@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  # FastAPI backend service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: orochatbot-backend
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/data:/app/data
+      - ./backend/logs:/app/logs
+    environment:
+      - DEBUG=false
+      - MODEL_NAME=xlm-roberta-base
+      - MODEL_PATH=/app/data/models/chatbot
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:80
+    networks:
+      - orochat-net
+
+  # Nginx served React frontend service
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: orochatbot-frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - orochat-net
+
+networks:
+  orochat-net:
+    driver: bridge
